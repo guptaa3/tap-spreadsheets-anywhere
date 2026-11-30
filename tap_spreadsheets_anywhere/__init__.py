@@ -67,7 +67,8 @@ def discover(config):
             max_sampling_read = table_spec.get('max_sampling_read', 1000)
             max_sampled_files = table_spec.get('max_sampled_files', 50)
             samples = file_utils.sample_files(table_spec, target_files,sample_rate=sample_rate,
-                                              max_records=max_sampling_read, max_files=max_sampled_files)
+                                              max_records=max_sampling_read, max_files=max_sampled_files,
+                                              non_empty_only=table_spec.get('sample_non_empty_files_only', False))
             schema = generate_schema(table_spec, samples)
             stream_metadata = []
             key_properties = table_spec.get('key_properties', [])

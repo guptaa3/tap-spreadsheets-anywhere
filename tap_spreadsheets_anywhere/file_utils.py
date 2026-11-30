@@ -102,14 +102,16 @@ def sample_file(table_spec, target_filename, sample_rate, max_records):
 
 
 def sample_files(table_spec, target_files,
-                 sample_rate=10, max_records=1000, max_files=5):
+                 sample_rate=10, max_records=1000, max_files=5, non_empty_only=False):
     to_return = []
 
     files_so_far = 0
 
     for target_file in target_files:
-        to_return += sample_file(table_spec, target_file['key'], sample_rate, max_records)
-        files_so_far += 1
+        samples = sample_file(table_spec, target_file['key'], sample_rate, max_records)
+        to_return += samples
+        if samples or not non_empty_only:
+            files_so_far += 1
 
         if files_so_far >= max_files:
             break

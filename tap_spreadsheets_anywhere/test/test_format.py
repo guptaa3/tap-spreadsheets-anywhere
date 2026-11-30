@@ -157,6 +157,21 @@ class TestFormatHandler(unittest.TestCase):
         self.assertEqual(rows[0]['address'], '309 Resource Avenue')
         self.assertEqual(rows[1]['address'], 'shar" al-amir')
 
+    def test_sample_files_non_empty_only_skips_empty_files(self):
+        """Empty files must not use up max_files when non_empty_only is set."""
+        files = [{'key': f'empty{i}.json'} for i in range(5)] + \
+                [{'key': 'a.json'}, {'key': 'b.json'}, {'key': 'c.json'}]
+
+        def fake_sample_file(table_spec, key, sample_rate, max_records):
+            return [] if key.startswith('empty') else [{'col_' + key[0]: 'x'}]
+
+        with patch.object(file_utils, 'sample_file', side_effect=fake_sample_file):
+            default = file_utils.sample_files({}, files, max_files=2)
+            non_empty = file_utils.sample_files({}, files, max_files=2, non_empty_only=True)
+
+        self.assertEqual(default, [])
+        self.assertEqual(non_empty, [{'col_a': 'x'}, {'col_b': 'x'}])
+
     def test_strip_newlines_monkey_patch_locally(self):
         """Load the file in binary mode to force the use of StreamHandler and the monkey patch"""
         test_filename = './tap_spreadsheets_anywhere/test/sample_with_bad_newlines.csv'
